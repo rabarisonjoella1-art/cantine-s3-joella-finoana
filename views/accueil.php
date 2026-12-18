@@ -107,7 +107,7 @@ $dateJour = $dateJour ?? '2026-03-02';
                     <td>
                         <?php if ($r['statut'] === 'confirmee'): ?>
                             <form class="annuler" method="post" action="/annuler/<?= $e($r['id']) ?>">
-                                <input type="text" name="date_jour" value="<?= $e($dateJour) ?>" aria-label="Date du jour">
+                        <input type="date" name="date_jour" value="" aria-label="Date du jour">
                                 <button type="submit">Annuler</button>
                             </form>
                         <?php endif; ?>
