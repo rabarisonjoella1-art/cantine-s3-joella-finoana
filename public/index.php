@@ -158,6 +158,29 @@ Flight::route('POST /reserver', function () {
         return;
     }
 
+     
+    $nombreRepas = (int) $couverts * $duree;
+    
+  
+    $requete = $pdo->prepare('SELECT prix FROM menus WHERE code = ?');
+    $requete->execute([$menu]);
+    $prixUnitaire = (int) $requete->fetchColumn();
+  
+    $montant = $nombreRepas * $prixUnitaire;
+    
+    $ecart = $jourActuel->diff($debut)->days;
+    
+    if ($ecart >= 2 && $ecart <= 4) {
+        $montant += intdiv($montant, 10);
+    }
+
+    
+    if ($nombreRepas >= 100) {
+    $montant -= intdiv($montant, 10);
+    }
+
+
+    $montant = intdiv($montant + 99, 100) * 100;
        
     $requete = $pdo->prepare("
         INSERT INTO reservations (
@@ -172,16 +195,17 @@ Flight::route('POST /reserver', function () {
             date_annulation,
             remboursement
         )
-        VALUES (?, ?, ?, ?, ?, 0, 'confirmee', ?, NULL, 0)
+        VALUES (?, ?, ?, ?, ?, ?, 'confirmee', ?, NULL, 0)
     ");
 
     $requete->execute([
-        $client,
-        $menu,
-        (int) $couverts,
-        $dateDebut,
-        $dateFin,
-        $dateJour
+    $client,
+    $menu,
+    (int) $couverts,
+    $dateDebut,
+    $dateFin,
+    $montant,
+    $dateJour
     ]);
 
   
@@ -192,7 +216,7 @@ Flight::route('POST /reserver', function () {
         'menus' => $pdo->query(
             'SELECT code, libelle, prix FROM menus ORDER BY prix'
         )->fetchAll(),
-        'message' => 'Réservation enregistrée avec succès !',
+        'message' => "Réservation enregistrée avec succès ! Montant total : " . number_format($montant, 0, ',', ' ') . " Ar",
         'type' => 'succes',
         'saisie' => [],
         'dateJour' => $dateJour,
